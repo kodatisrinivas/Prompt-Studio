@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Summary & Video Prompt Studio</title>
+  <title>Free Topic Summary Studio</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -14,8 +14,6 @@
       --muted: #94a3b8;
       --accent: #3b82f6;
       --accent-active: #1d4ed8;
-      --success: #10b981;
-      --danger: #ef4444;
     }
     body.light {
       --bg: #f1f5f9;
@@ -31,18 +29,16 @@
       padding: 14px;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.6;
     }
     .container { max-width: 740px; margin: 0 auto; }
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
       margin-bottom: 12px;
     }
     h1 { font-size: 1.15rem; margin: 0; }
-    .header-actions { display: flex; gap: 6px; }
     .icon-btn {
       background: var(--card);
       color: var(--text);
@@ -59,38 +55,19 @@
       padding: 14px;
       margin-bottom: 12px;
     }
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .tab-btn {
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--muted);
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    textarea, input[type="password"], input[type="text"], select {
+    label { font-size: 0.82rem; color: var(--muted); display: block; margin-top: 10px; }
+    label:first-child { margin-top: 0; }
+    textarea, select {
       width: 100%;
       background: var(--input-bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px;
-      font-size: 0.94rem;
+      font-size: 0.96rem;
       margin-top: 6px;
     }
-    textarea { min-height: 92px; resize: vertical; }
-    label { font-size: 0.82rem; color: var(--muted); display: block; margin-top: 10px; }
+    textarea { min-height: 80px; resize: vertical; }
     .chips {
       display: flex;
       flex-wrap: wrap;
@@ -102,23 +79,14 @@
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 0.79rem;
+      padding: 6px 12px;
+      font-size: 0.8rem;
       cursor: pointer;
     }
     .chip.active {
       background: var(--accent-active);
       color: #fff;
       border-color: #60a5fa;
-    }
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 9px;
-      font-size: 0.84rem;
-      color: var(--text);
-      cursor: pointer;
     }
     .primary-btn {
       width: 100%;
@@ -128,7 +96,7 @@
       color: #fff;
       border: none;
       border-radius: 10px;
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -139,9 +107,16 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 12px;
-      min-height: 100px;
-      font-size: 0.92rem;
+      min-height: 110px;
+      font-size: 0.95rem;
       margin-top: 8px;
+    }
+    .source-link {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: #60a5fa;
+      text-decoration: none;
     }
     .action-row {
       display: flex;
@@ -151,170 +126,80 @@
     }
     .action-row button {
       flex: 1;
-      min-width: 85px;
-      padding: 8px;
+      min-width: 90px;
+      padding: 9px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--input-bg);
       color: var(--text);
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       cursor: pointer;
     }
-    .ref-preview {
-      max-height: 120px;
-      border-radius: 8px;
-      margin-top: 8px;
-      border: 1px solid var(--border);
-      display: block;
-    }
-    .hidden { display: none; }
     .status { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
-    .followup-row { display: flex; gap: 8px; margin-top: 10px; }
-    .followup-row input { margin-top: 0; }
     .history-item {
       border-top: 1px solid var(--border);
       padding: 8px 0;
       cursor: pointer;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
     }
     .history-item:first-child { border-top: none; }
     .history-meta { font-size: 0.74rem; color: var(--muted); }
+    .badge {
+      font-size: 0.72rem;
+      background: #065f46;
+      color: #d1fae5;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>Summary & Video Prompt Studio</h1>
-      <div class="header-actions">
-        <button class="icon-btn" id="themeToggle">Light/Dark</button>
-        <button class="icon-btn" id="settingsToggle">API Key</button>
-      </div>
+      <h1>Topic Summary Studio <span class="badge">FREE • No API Key</span></h1>
+      <button class="icon-btn" id="themeToggle">Light / Dark</button>
     </header>
-
-    <!-- API Key Panel -->
-    <div class="card hidden" id="settingsPanel">
-      <label for="apiKeyInput">Gemini API Key (saved only on this device)</label>
-      <input type="password" id="apiKeyInput" placeholder="Paste your Gemini API key..." />
-      <div class="action-row">
-        <button id="saveKeyBtn" style="background: var(--success); color:#fff; border: none;">Save Key</button>
-        <button id="clearKeyBtn" style="color: var(--danger);">Clear</button>
-      </div>
-      <div class="status" id="keyStatus"></div>
-    </div>
-
-    <!-- Mode Tabs -->
-    <div class="tabs">
-      <button class="tab-btn active" data-mode="summary">Topic Summary</button>
-      <button class="tab-btn" data-mode="video">Video Prompt Improver</button>
-    </div>
 
     <!-- Input Card -->
     <div class="card">
-      <label id="inputLabel" for="userInput">Enter any topic or subject</label>
-      <textarea id="userInput" placeholder="e.g., Artificial Intelligence, Photosynthesis, or Indian GST rules..."></textarea>
+      <label for="userInput">Enter any topic or subject</label>
+      <textarea id="userInput" placeholder="e.g., Mobile phone, Solar system, Hyderabad, Photosynthesis..."></textarea>
 
-      <!-- Summary Controls -->
-      <div id="summaryControls">
-        <label for="langSelect">Output & Speaker Language</label>
-        <select id="langSelect">
-          <option value="English|en-IN">English</option>
-          <option value="Telugu|te-IN">Telugu (తెలుగు)</option>
-          <option value="Hindi|hi-IN">Hindi (हिन्दी)</option>
-          <option value="Tamil|ta-IN">Tamil (தமிழ்)</option>
-          <option value="Kannada|kn-IN">Kannada (ಕನ್ನಡ)</option>
-          <option value="Malayalam|ml-IN">Malayalam (മലയാളം)</option>
-          <option value="Marathi|mr-IN">Marathi (मराठी)</option>
-          <option value="Spanish|es-ES">Spanish (Español)</option>
-          <option value="French|fr-FR">French (Français)</option>
-        </select>
+      <label for="langSelect">Output & Speaker Language</label>
+      <select id="langSelect">
+        <option value="en|en-IN|English">English</option>
+        <option value="te|te-IN|Telugu">Telugu (తెలుగు)</option>
+        <option value="hi|hi-IN|Hindi">Hindi (हिन्दी)</option>
+        <option value="ta|ta-IN|Tamil">Tamil (தமிழ்)</option>
+        <option value="kn|kn-IN|Kannada">Kannada (ಕನ್ನಡ)</option>
+        <option value="ml|ml-IN|Malayalam">Malayalam (മലയാളം)</option>
+        <option value="mr|mr-IN|Marathi">Marathi (मराठी)</option>
+        <option value="es|es-ES|Spanish">Spanish (Español)</option>
+        <option value="fr|fr-FR|French">French (Français)</option>
+      </select>
 
-        <label>Summary Depth</label>
-        <div class="chips" id="depthChips">
-          <button class="chip" data-val="short">Short (3 lines)</button>
-          <button class="chip active" data-val="medium">Medium (Key Points)</button>
-          <button class="chip" data-val="detailed">Detailed (Definition + Points + Example)</button>
-        </div>
-      </div>
-
-      <!-- Video Controls -->
-      <div id="videoControls" class="hidden">
-        <label>Target Video Model</label>
-        <div class="chips" id="modelChips">
-          <button class="chip active" data-val="Seedance 2.5">Seedance 2.5</button>
-          <button class="chip" data-val="HappyWan">HappyWan</button>
-          <button class="chip" data-val="Veo 3.1 / Google Flow">Veo 3.1 / Flow</button>
-          <button class="chip" data-val="Kling Omni Pro">Kling Omni Pro</button>
-          <button class="chip" data-val="MiniMax H3 Max">MiniMax H3 Max</button>
-        </div>
-
-        <label>Reference Tag Helper (click to insert into prompt)</label>
-        <div class="chips" id="refTagChips"></div>
-
-        <label for="refImageInput">Optional Reference Image / Keyframe</label>
-        <div class="action-row" style="margin-top:6px;">
-          <input type="file" id="refImageInput" accept="image/*" style="flex:2; font-size:0.82rem; color:var(--muted);" />
-          <button type="button" id="clearImageBtn" class="hidden" style="flex:0 0 80px; color:var(--danger);">Remove</button>
-        </div>
-        <img id="refPreview" class="ref-preview hidden" alt="Reference preview" />
-
-        <label>Output Format</label>
-        <div class="chips" id="formatChips">
-          <button class="chip active" data-val="plain">Plain Text Prompt</button>
-          <button class="chip" data-val="json">Structured JSON</button>
-        </div>
-
-        <label>Aspect Ratio</label>
-        <div class="chips" id="ratioChips">
-          <button class="chip active" data-val="16:9">16:9</button>
-          <button class="chip" data-val="9:16">9:16</button>
-          <button class="chip" data-val="1:1">1:1</button>
-          <button class="chip" data-val="4:3">4:3</button>
-          <button class="chip" data-val="3:4">3:4</button>
-          <button class="chip" data-val="21:9">21:9</button>
-        </div>
-
-        <label>Duration</label>
-        <div class="chips" id="durationChips">
-          <button class="chip" data-val="3s">3s</button>
-          <button class="chip active" data-val="5s">5s</button>
-          <button class="chip" data-val="8s">8s</button>
-          <button class="chip" data-val="15s">15s</button>
-          <button class="chip" data-val="30s">30s (Seedance 2.5)</button>
-          <button class="chip" data-val="45s">45s (HappyWan)</button>
-        </div>
-
-        <label class="checkbox-row">
-          <input type="checkbox" id="continuityLock" checked />
-          Keep background, props, and people strictly unchanged (add/remove nothing)
-        </label>
-        <label class="checkbox-row">
-          <input type="checkbox" id="localEditMode" />
-          Targeted Local Edit Mode (modify only the requested detail/time range)
-        </label>
-        <label class="checkbox-row">
-          <input type="checkbox" id="teluguNote" />
-          Add a short Telugu explanation below the English prompt
-        </label>
+      <label>Summary Length</label>
+      <div class="chips" id="depthChips">
+        <button class="chip" data-val="short">Short</button>
+        <button class="chip active" data-val="medium">Medium</button>
+        <button class="chip" data-val="detailed">Detailed</button>
       </div>
 
       <button class="primary-btn" id="generateBtn">Generate Summary</button>
-      <div class="status" id="statusMsg"></div>
+      <div class="status" id="statusMsg">Ready. No API key required.</div>
     </div>
 
     <!-- Output Card -->
     <div class="card">
-      <label>Result</label>
-      <div class="output-box" id="outputBox">Your generated summary or refined video prompt will appear here.</div>
+      <label id="resultTitle">Summary</label>
+      <div class="output-box" id="outputBox">Your summary will appear here.</div>
+      <a id="sourceLink" class="source-link" href="#" target="_blank" rel="noopener" style="display:none;">Read full article on Wikipedia →</a>
       <div class="action-row">
         <button id="copyBtn">Copy</button>
         <button id="speakBtn">Read Aloud</button>
         <button id="shareBtn">Share</button>
-      </div>
-
-      <!-- Follow-up Bar (Summary Mode) -->
-      <div id="followupBar" class="followup-row hidden">
-        <input type="text" id="followupInput" placeholder="Ask a follow-up about this summary..." />
-        <button class="icon-btn" id="followupBtn" style="background:var(--accent); color:#fff; border:none;">Ask</button>
       </div>
     </div>
 
@@ -329,21 +214,12 @@
   </div>
 
   <script>
-    const MODEL_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
-
     const state = {
-      mode: "summary",
-      lang: "English",
-      langCode: "en-IN",
+      wikiLang: "en",
+      speechCode: "en-IN",
+      langName: "English",
       depth: "medium",
-      videoModel: "Seedance 2.5",
-      format: "plain",
-      ratio: "16:9",
-      duration: "5s",
-      refImageBase64: null,
-      refImageMime: null,
-      lastTopic: "",
-      lastOutput: ""
+      lastTitle: ""
     };
 
     const $ = (id) => document.getElementById(id);
@@ -355,237 +231,107 @@
       localStorage.setItem("app_theme", document.body.classList.contains("light") ? "light" : "dark");
     };
 
-    // API Key
-    const savedKey = localStorage.getItem("gemini_api_key") || "";
-    $("apiKeyInput").value = savedKey;
-    $("keyStatus").textContent = savedKey ? "API key loaded on this device." : "No API key saved yet.";
-    $("settingsToggle").onclick = () => $("settingsPanel").classList.toggle("hidden");
-    $("saveKeyBtn").onclick = () => {
-      const val = $("apiKeyInput").value.trim();
-      if (!val) return;
-      localStorage.setItem("gemini_api_key", val);
-      $("keyStatus").textContent = "API key saved locally.";
-    };
-    $("clearKeyBtn").onclick = () => {
-      localStorage.removeItem("gemini_api_key");
-      $("apiKeyInput").value = "";
-      $("keyStatus").textContent = "API key cleared.";
-    };
-
-    // Language Dropdown
+    // Language Select
     $("langSelect").onchange = () => {
-      const [name, code] = $("langSelect").value.split("|");
-      state.lang = name;
-      state.langCode = code;
+      const [wikiLang, speechCode, langName] = $("langSelect").value.split("|");
+      state.wikiLang = wikiLang;
+      state.speechCode = speechCode;
+      state.langName = langName;
     };
 
-    // Reference Tag Helper
-    function renderRefTags() {
-      const tagsByModel = {
-        "Seedance 2.5": ["@Image1", "@Image2", "@Video1", "@Audio1", "0-5s:", "5-15s:"],
-        "HappyWan": ["image 1", "image 2", "video 1", "audio 1", "No music.", "No dialogue."],
-        "Veo 3.1 / Google Flow": ["slow dolly-in", "locked camera", "ambient sound"],
-        "Kling Omni Pro": ["smooth tracking", "natural physics"],
-        "MiniMax H3 Max": ["expressive motion", "stable framing"]
-      };
-      const container = $("refTagChips");
-      container.innerHTML = (tagsByModel[state.videoModel] || [])
-        .map(tag => `<button type="button" class="chip" data-tag="${tag}">+ ${tag}</button>`)
-        .join("");
-      container.querySelectorAll(".chip").forEach(btn => {
-        btn.onclick = () => {
-          const box = $("userInput");
-          box.value = (box.value ? box.value + " " : "") + btn.dataset.tag + " ";
-          box.focus();
-        };
-      });
-    }
-    renderRefTags();
-
-    // Reference Image Upload
-    $("refImageInput").onchange = (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = reader.result;
-        state.refImageMime = file.type;
-        state.refImageBase64 = result.split(",")[1];
-        $("refPreview").src = result;
-        $("refPreview").classList.remove("hidden");
-        $("clearImageBtn").classList.remove("hidden");
-      };
-      reader.readAsDataURL(file);
-    };
-    $("clearImageBtn").onclick = () => {
-      state.refImageBase64 = null;
-      state.refImageMime = null;
-      $("refImageInput").value = "";
-      $("refPreview").classList.add("hidden");
-      $("clearImageBtn").classList.add("hidden");
-    };
-
-    // Tabs
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.mode = btn.dataset.mode;
-        const isSummary = state.mode === "summary";
-        $("summaryControls").classList.toggle("hidden", !isSummary);
-        $("videoControls").classList.toggle("hidden", isSummary);
-        $("followupBar").classList.toggle("hidden", !isSummary || !state.lastOutput);
-        $("inputLabel").textContent = isSummary
-          ? "Enter any topic or subject"
-          : "Describe your rough video idea";
-        $("userInput").placeholder = isSummary
-          ? "e.g., Artificial Intelligence, Photosynthesis, or Indian GST rules..."
-          : "e.g., people walking along a red mat on a studio stage, keep background unchanged...";
-        $("generateBtn").textContent = isSummary ? "Generate Summary" : "Refine Video Prompt";
+    // Depth Chips
+    document.querySelectorAll("#depthChips .chip").forEach((chip) => {
+      chip.onclick = () => {
+        document.querySelectorAll("#depthChips .chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        state.depth = chip.dataset.val;
       };
     });
 
-    // Chips
-    function bindChips(containerId, key, onChange) {
-      document.querySelectorAll(`#${containerId} .chip`).forEach((chip) => {
-        chip.onclick = () => {
-          document.querySelectorAll(`#${containerId} .chip`).forEach((c) => c.classList.remove("active"));
-          chip.classList.add("active");
-          state[key] = chip.dataset.val;
-          if (onChange) onChange();
-        };
-      });
-    }
-    bindChips("depthChips", "depth");
-    bindChips("modelChips", "videoModel", renderRefTags);
-    bindChips("formatChips", "format");
-    bindChips("ratioChips", "ratio");
-    bindChips("durationChips", "duration");
+    // Helper: search Wikipedia and fetch summary/extract
+    async function fetchFromWiki(query, langCode, depth) {
+      // 1. Search best matching page title
+      const searchUrl = `https://${langCode}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*&srlimit=1`;
+      const sRes = await fetch(searchUrl);
+      const sData = await sRes.json();
+      const firstHit = sData?.query?.search?.[0];
+      if (!firstHit) return null;
 
-    // Prompt Builder
-    function buildPrompt(userText) {
-      if (state.mode === "summary") {
-        const depthRule = {
-          short: "Give a crisp 3-line summary.",
-          medium: "Give a clear definition followed by 4–6 concise bullet points.",
-          detailed: "Give a complete, well-defined summary with: 1) Definition, 2) Key Points, 3) Real-world Example, and 4) Quick Takeaway."
-        }[state.depth];
-        return `You are a clear, knowledgeable educator. Explain the topic below in natural, accurate ${state.lang}. ${depthRule}\n\nTopic: ${userText}`;
+      const title = firstHit.title;
+
+      // 2. Fetch extract based on chosen depth
+      const sentencesParam = depth === "short" ? "&exsentences=2" : depth === "medium" ? "&exsentences=5" : "";
+      const extractUrl = `https://${langCode}.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exintro=${depth === "detailed" ? "0" : "1"}${sentencesParam}&titles=${encodeURIComponent(title)}&format=json&origin=*`;
+      const eRes = await fetch(extractUrl);
+      const eData = await eRes.json();
+      const pages = eData?.query?.pages || {};
+      const page = Object.values(pages)[0];
+      if (!page || !page.extract) return null;
+
+      let text = page.extract.trim();
+      if (depth === "detailed" && text.length > 2200) {
+        text = text.slice(0, 2200).trim() + "...";
       }
 
-      const lockRule = $("continuityLock").checked
-        ? "STRICT CONTINUITY: Keep the original background, lighting, props, clothing, and people unchanged. Do not add, remove, or morph any elements."
-        : "";
-
-      const editRule = $("localEditMode").checked
-        ? "LOCAL EDIT MODE: Write a targeted edit instruction specifying ONLY what changes (and when/where) while preserving the rest of the footage intact."
-        : "";
-
-      const modelTip = {
-        "Seedance 2.5": "Optimize for Seedance 2.5 (up to 30s single-take, Subject + Action + Camera + Lighting + Style + Audio formula, optional time ranges like '0–5s' for multi-beat clips, @Image1/@Video1/@Audio1 tags with one job per reference, dialogue in quotes, and explicit audio/ambience).",
-        "HappyWan": "Optimize for Alibaba HappyWan (2–45s single-take using the 6-part flow: Who, Where, What happens in a clear start-turn-end arc, Camera start/move/end, Sound/dialogue or 'No music/No dialogue', and Look/lighting; index references as 'image 1', 'image 2'—never @tags).",
-        "Veo 3.1 / Google Flow": "Optimize for Veo 3.1 / Google Flow with concise natural cinematography, one clear camera movement, realistic lighting, and subtle sound cues.",
-        "Kling Omni Pro": "Optimize for Kling Omni Pro with crisp subject motion, stable camera choreography, and realistic physics.",
-        "MiniMax H3 Max": "Optimize for MiniMax H3 Max with expressive motion pacing and clean visual framing."
-      }[state.videoModel];
-
-      const formatRule = state.format === "json"
-        ? "Return valid JSON with keys: model, aspect_ratio, duration, shot_prompt, camera_movement, lighting, audio, continuity_constraints."
-        : "Return a single clean, copy-paste-ready English prompt (no extra intro fluff).";
-
-      const teRule = $("teluguNote").checked
-        ? "\nAfter the English output, add a short section titled 'తెలుగు వివరణ:' explaining the refined prompt in simple Telugu."
-        : "";
-
-      const imgNote = state.refImageBase64
-        ? "An image reference is attached. Base the motion and continuity strictly on what is visible in the image—describe what changes rather than over-describing static details."
-        : "";
-
-      return `You are a senior AI video prompt engineer. Refine this rough idea into a production-ready prompt for ${state.videoModel}.
-Aspect Ratio: ${state.ratio} | Duration: ${state.duration}.
-${modelTip}
-${imgNote}
-${lockRule}
-${editRule}
-${formatRule}${teRule}
-
-Rough Idea: ${userText}`;
+      return {
+        title: page.title,
+        text,
+        url: `https://${langCode}.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, "_"))}`,
+        langCode
+      };
     }
 
-    async function callGemini(parts) {
-      const apiKey = localStorage.getItem("gemini_api_key");
-      if (!apiKey) {
-        $("settingsPanel").classList.remove("hidden");
-        throw new Error("Please save your Gemini API key first.");
-      }
-      const res = await fetch(`${MODEL_ENDPOINT}?key=${encodeURIComponent(apiKey)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts }] })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error?.message || "API request failed");
-      return data.candidates?.[0]?.content?.parts?.[0]?.text || "No response received.";
-    }
-
-    // Generate
+    // Generate Summary
     $("generateBtn").onclick = async () => {
-      const text = $("userInput").value.trim();
-      if (!text) {
-        $("statusMsg").textContent = "Please enter a topic or video idea.";
+      const query = $("userInput").value.trim();
+      if (!query) {
+        $("statusMsg").textContent = "Please enter a topic or subject.";
         return;
       }
 
       $("generateBtn").disabled = true;
-      $("statusMsg").textContent = "Generating...";
-      $("outputBox").textContent = "Thinking...";
+      $("sourceLink").style.display = "none";
+      $("statusMsg").textContent = `Searching ${state.langName} summary...`;
+      $("outputBox").textContent = "Loading...";
 
       try {
-        const parts = [{ text: buildPrompt(text) }];
-        if (state.mode === "video" && state.refImageBase64) {
-          parts.push({
-            inline_data: { mime_type: state.refImageMime, data: state.refImageBase64 }
-          });
+        let result = await fetchFromWiki(query, state.wikiLang, state.depth);
+        let note = "";
+
+        // Fallback to English Wikipedia if no direct hit in selected regional language
+        if (!result && state.wikiLang !== "en") {
+          $("statusMsg").textContent = "No direct match in selected language. Checking English Wikipedia...";
+          result = await fetchFromWiki(query, "en", state.depth);
+          if (result) {
+            note = `(Note: Showing English result because "${query}" was not found directly in ${state.langName} Wikipedia.)\n\n`;
+          }
         }
-        const output = await callGemini(parts);
-        $("outputBox").textContent = output;
-        $("statusMsg").textContent = "Done.";
-        state.lastTopic = text;
-        state.lastOutput = output;
-        $("followupBar").classList.toggle("hidden", state.mode !== "summary");
+
+        if (!result) {
+          $("outputBox").textContent = `No summary found for "${query}". Try a simpler keyword or spelling.`;
+          $("statusMsg").textContent = "Not found.";
+          return;
+        }
+
+        $("resultTitle").textContent = `Summary: ${result.title}`;
+        $("outputBox").textContent = `${note}${result.text}`;
+        $("sourceLink").href = result.url;
+        $("sourceLink").style.display = "inline-block";
+        $("statusMsg").textContent = "Done (Free Wikipedia API).";
 
         saveHistory({
-          mode: state.mode === "summary" ? `Summary (${state.lang})` : `Prompt (${state.videoModel})`,
-          input: text,
-          output,
+          title: result.title,
+          lang: state.langName,
+          langCode: result.langCode,
+          text: `${note}${result.text}`,
+          url: result.url,
           time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         });
       } catch (err) {
-        $("outputBox").textContent = `Error: ${err.message}`;
-        $("statusMsg").textContent = "Failed. Check API key or connection.";
+        $("outputBox").textContent = `Network error: ${err.message}`;
+        $("statusMsg").textContent = "Failed. Check your internet connection.";
       } finally {
         $("generateBtn").disabled = false;
-      }
-    };
-
-    // Follow-up Question (Summary Mode)
-    $("followupBtn").onclick = async () => {
-      const q = $("followupInput").value.trim();
-      if (!q || !state.lastOutput) return;
-      $("followupBtn").disabled = true;
-      $("statusMsg").textContent = "Answering follow-up...";
-      try {
-        const prompt = `Topic: ${state.lastTopic}\nPrevious Summary:\n${state.lastOutput}\n\nFollow-up question (answer clearly in ${state.lang}): ${q}`;
-        const ans = await callGemini([{ text: prompt }]);
-        const combined = `${state.lastOutput}\n\n--- Follow-up: ${q} ---\n${ans}`;
-        $("outputBox").textContent = combined;
-        state.lastOutput = combined;
-        $("followupInput").value = "";
-        $("statusMsg").textContent = "Follow-up added.";
-      } catch (err) {
-        $("statusMsg").textContent = `Error: ${err.message}`;
-      } finally {
-        $("followupBtn").disabled = false;
       }
     };
 
@@ -604,13 +350,10 @@ Rough Idea: ${userText}`;
         return;
       }
       const utter = new SpeechSynthesisUtterance(text);
-      const targetCode = state.mode === "summary" ? state.langCode : "en-IN";
-      utter.lang = targetCode;
-
+      utter.lang = state.speechCode;
       const voices = window.speechSynthesis.getVoices();
-      const match = voices.find(v => v.lang.toLowerCase().startsWith(targetCode.split("-")[0]));
+      const match = voices.find((v) => v.lang.toLowerCase().startsWith(state.speechCode.split("-")[0]));
       if (match) utter.voice = match;
-
       utter.onend = () => { $("speakBtn").textContent = "Read Aloud"; };
       $("speakBtn").textContent = "Stop";
       window.speechSynthesis.speak(utter);
@@ -628,13 +371,14 @@ Rough Idea: ${userText}`;
 
     // History
     function saveHistory(entry) {
-      const list = JSON.parse(localStorage.getItem("app_history") || "[]");
+      const list = JSON.parse(localStorage.getItem("wiki_summary_history") || "[]");
       list.unshift(entry);
-      localStorage.setItem("app_history", JSON.stringify(list.slice(0, 15)));
+      localStorage.setItem("wiki_summary_history", JSON.stringify(list.slice(0, 15)));
       renderHistory();
     }
+
     function renderHistory() {
-      const list = JSON.parse(localStorage.getItem("app_history") || "[]");
+      const list = JSON.parse(localStorage.getItem("wiki_summary_history") || "[]");
       const el = $("historyList");
       if (!list.length) {
         el.innerHTML = `<div class="status">No history yet.</div>`;
@@ -642,24 +386,27 @@ Rough Idea: ${userText}`;
       }
       el.innerHTML = list.map((item, idx) => `
         <div class="history-item" data-idx="${idx}">
-          <div><strong>${item.input.slice(0, 60)}</strong></div>
-          <div class="history-meta">${item.mode} • ${item.time}</div>
+          <div><strong>${item.title}</strong></div>
+          <div class="history-meta">${item.lang} • ${item.time}</div>
         </div>
       `).join("");
       el.querySelectorAll(".history-item").forEach((div) => {
         div.onclick = () => {
           const item = list[Number(div.dataset.idx)];
-          $("userInput").value = item.input;
-          $("outputBox").textContent = item.output;
-          state.lastTopic = item.input;
-          state.lastOutput = item.output;
+          $("userInput").value = item.title;
+          $("resultTitle").textContent = `Summary: ${item.title}`;
+          $("outputBox").textContent = item.text;
+          $("sourceLink").href = item.url;
+          $("sourceLink").style.display = "inline-block";
         };
       });
     }
+
     $("clearHistoryBtn").onclick = () => {
-      localStorage.removeItem("app_history");
+      localStorage.removeItem("wiki_summary_history");
       renderHistory();
     };
+
     renderHistory();
   </script>
 </body>
