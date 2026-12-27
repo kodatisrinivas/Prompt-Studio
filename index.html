@@ -31,7 +31,7 @@
       color: var(--text);
       line-height: 1.6;
     }
-    .container { max-width: 740px; margin: 0 auto; }
+    .container { max-width: 780px; margin: 0 auto; }
     header {
       display: flex;
       justify-content: space-between;
@@ -101,15 +101,42 @@
       cursor: pointer;
     }
     .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .output-box {
-      white-space: pre-wrap;
+    .result-layout {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
       background: var(--input-bg);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 12px;
-      min-height: 110px;
-      font-size: 0.95rem;
       margin-top: 8px;
+      min-height: 120px;
+    }
+    .topic-photo {
+      width: 140px;
+      max-height: 190px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      display: none;
+    }
+    .output-box {
+      white-space: pre-wrap;
+      font-size: 0.95rem;
+      flex: 1;
+      min-width: 0;
+    }
+    @media (max-width: 520px) {
+      .result-layout {
+        flex-direction: column;
+        align-items: center;
+      }
+      .topic-photo {
+        width: 100%;
+        max-width: 220px;
+        max-height: 260px;
+      }
     }
     .source-link {
       display: inline-block;
@@ -165,7 +192,7 @@
     <!-- Input Card -->
     <div class="card">
       <label for="userInput">Enter any topic or subject</label>
-      <textarea id="userInput" placeholder="e.g., Mobile phone, Solar system, Hyderabad, Photosynthesis..."></textarea>
+      <textarea id="userInput" placeholder="e.g., Ram Gopal Varma, Mobile phone, Solar system, Hyderabad..."></textarea>
 
       <label for="langSelect">Output & Speaker Language</label>
       <select id="langSelect">
@@ -194,7 +221,10 @@
     <!-- Output Card -->
     <div class="card">
       <label id="resultTitle">Summary</label>
-      <div class="output-box" id="outputBox">Your summary will appear here.</div>
+      <div class="result-layout">
+        <img id="topicPhoto" class="topic-photo" alt="Topic photo" />
+        <div class="output-box" id="outputBox">Your summary will appear here.</div>
+      </div>
       <a id="sourceLink" class="source-link" href="#" target="_blank" rel="noopener" style="display:none;">Read full article on Wikipedia →</a>
       <div class="action-row">
         <button id="copyBtn">Copy</button>
@@ -215,11 +245,10 @@
 
   <script>
     const state = {
-      wikiLang: "en",
+      targetLang: "en",
       speechCode: "en-IN",
       langName: "English",
-      depth: "medium",
-      lastTitle: ""
+      depth: "medium"
     };
 
     const $ = (id) => document.getElementById(id);
@@ -233,8 +262,8 @@
 
     // Language Select
     $("langSelect").onchange = () => {
-      const [wikiLang, speechCode, langName] = $("langSelect").value.split("|");
-      state.wikiLang = wikiLang;
+      const [targetLang, speechCode, langName] = $("langSelect").value.split("|");
+      state.targetLang = targetLang;
       state.speechCode = speechCode;
       state.langName = langName;
     };
@@ -248,20 +277,30 @@
       };
     });
 
-    // Helper: search Wikipedia and fetch summary/extract
-    async function fetchFromWiki(query, langCode, depth) {
-      // 1. Search best matching page title
-      const searchUrl = `https://${langCode}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*&srlimit=1`;
+    // Helper to show/hide photo
+    function setTopicPhoto(url, title) {
+      const img = $("topicPhoto");
+      if (url) {
+        img.src = url;
+        img.alt = title || "Topic photo";
+        img.style.display = "block";
+      } else {
+        img.removeAttribute("src");
+        img.style.display = "none";
+      }
+    }
+
+    // Fetch rich English Wikipedia article + thumbnail photo
+    async function fetchEnglishWiki(query, depth) {
+      const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*&srlimit=1`;
       const sRes = await fetch(searchUrl);
       const sData = await sRes.json();
       const firstHit = sData?.query?.search?.[0];
       if (!firstHit) return null;
 
       const title = firstHit.title;
-
-      // 2. Fetch extract based on chosen depth
-      const sentencesParam = depth === "short" ? "&exsentences=2" : depth === "medium" ? "&exsentences=5" : "";
-      const extractUrl = `https://${langCode}.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exintro=${depth === "detailed" ? "0" : "1"}${sentencesParam}&titles=${encodeURIComponent(title)}&format=json&origin=*`;
+      const sentencesParam = depth === "short" ? "&exsentences=4" : depth === "medium" ? "&exsentences=9" : "";
+      const extractUrl = `https://en.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages&piprop=thumbnail&pithumbsize=400&explaintext=1&exintro=${depth === "detailed" ? "0" : "1"}${sentencesParam}&titles=${encodeURIComponent(title)}&format=json&origin=*`;
       const eRes = await fetch(extractUrl);
       const eData = await eRes.json();
       const pages = eData?.query?.pages || {};
@@ -269,16 +308,38 @@
       if (!page || !page.extract) return null;
 
       let text = page.extract.trim();
-      if (depth === "detailed" && text.length > 2200) {
-        text = text.slice(0, 2200).trim() + "...";
+      if (depth === "detailed" && text.length > 3500) {
+        text = text.slice(0, 3500).trim() + "...";
       }
 
       return {
         title: page.title,
         text,
-        url: `https://${langCode}.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, "_"))}`,
-        langCode
+        image: page.thumbnail?.source || null,
+        url: `https://en.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, "_"))}`
       };
+    }
+
+    // Free Google Translate (splits into chunks so long text translates cleanly)
+    async function translateText(text, targetLang) {
+      if (targetLang === "en") return text;
+      const paragraphs = text.split(/\n+/).filter(Boolean);
+      const translatedParagraphs = [];
+
+      for (const para of paragraphs) {
+        const chunks = para.match(/.{1,1200}(\s|$)/g) || [para];
+        let fullPara = "";
+        for (const chunk of chunks) {
+          const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(chunk)}`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (Array.isArray(data?.[0])) {
+            fullPara += data[0].map((part) => part[0]).join("");
+          }
+        }
+        translatedParagraphs.push(fullPara.trim());
+      }
+      return translatedParagraphs.join("\n\n");
     }
 
     // Generate Summary
@@ -291,44 +352,42 @@
 
       $("generateBtn").disabled = true;
       $("sourceLink").style.display = "none";
-      $("statusMsg").textContent = `Searching ${state.langName} summary...`;
+      setTopicPhoto(null);
+      $("statusMsg").textContent = "Fetching detailed summary and photo...";
       $("outputBox").textContent = "Loading...";
 
       try {
-        let result = await fetchFromWiki(query, state.wikiLang, state.depth);
-        let note = "";
-
-        // Fallback to English Wikipedia if no direct hit in selected regional language
-        if (!result && state.wikiLang !== "en") {
-          $("statusMsg").textContent = "No direct match in selected language. Checking English Wikipedia...";
-          result = await fetchFromWiki(query, "en", state.depth);
-          if (result) {
-            note = `(Note: Showing English result because "${query}" was not found directly in ${state.langName} Wikipedia.)\n\n`;
-          }
-        }
-
+        const result = await fetchEnglishWiki(query, state.depth);
         if (!result) {
           $("outputBox").textContent = `No summary found for "${query}". Try a simpler keyword or spelling.`;
           $("statusMsg").textContent = "Not found.";
           return;
         }
 
-        $("resultTitle").textContent = `Summary: ${result.title}`;
-        $("outputBox").textContent = `${note}${result.text}`;
+        let finalText = result.text;
+        if (state.targetLang !== "en") {
+          $("statusMsg").textContent = `Translating full summary to ${state.langName}...`;
+          finalText = await translateText(result.text, state.targetLang);
+        }
+
+        $("resultTitle").textContent = `Summary: ${result.title} (${state.langName})`;
+        setTopicPhoto(result.image, result.title);
+        $("outputBox").textContent = finalText;
         $("sourceLink").href = result.url;
         $("sourceLink").style.display = "inline-block";
-        $("statusMsg").textContent = "Done (Free Wikipedia API).";
+        $("statusMsg").textContent = result.image ? "Done (with photo)." : "Done (no photo available on Wikipedia).";
 
         saveHistory({
           title: result.title,
           lang: state.langName,
-          langCode: result.langCode,
-          text: `${note}${result.text}`,
+          speechCode: state.speechCode,
+          text: finalText,
+          image: result.image,
           url: result.url,
           time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         });
       } catch (err) {
-        $("outputBox").textContent = `Network error: ${err.message}`;
+        $("outputBox").textContent = `Error: ${err.message}`;
         $("statusMsg").textContent = "Failed. Check your internet connection.";
       } finally {
         $("generateBtn").disabled = false;
@@ -394,10 +453,12 @@
         div.onclick = () => {
           const item = list[Number(div.dataset.idx)];
           $("userInput").value = item.title;
-          $("resultTitle").textContent = `Summary: ${item.title}`;
+          $("resultTitle").textContent = `Summary: ${item.title} (${item.lang})`;
+          setTopicPhoto(item.image || null, item.title);
           $("outputBox").textContent = item.text;
           $("sourceLink").href = item.url;
           $("sourceLink").style.display = "inline-block";
+          if (item.speechCode) state.speechCode = item.speechCode;
         };
       });
     }
