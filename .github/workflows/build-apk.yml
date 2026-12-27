@@ -36,7 +36,6 @@ jobs:
           npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
           npx cap init "Summary & Prompt Studio" "com.kodatisrinivas.promptstudio" --web-dir www
           npx cap add android
-
       - name: Apply App Icon (if icon.png exists)
         run: |
           if [ -f "icon.png" ]; then
